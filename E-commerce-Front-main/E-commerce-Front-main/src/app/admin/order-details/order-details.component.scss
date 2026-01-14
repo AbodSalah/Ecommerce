@@ -1,0 +1,104 @@
+
+:host {
+  padding: 2rem;
+  display: block;
+  margin-top: 4rem; 
+  margin-left: 20rem;
+  box-sizing: border-box;
+  min-height: 100vh; 
+}
+
+
+.p-card {
+  
+  margin-bottom: 1.5rem; 
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); 
+}
+
+
+.field {
+  padding-left: 2rem;
+  margin-bottom: 1.25rem; 
+}
+
+label {
+  display: block;
+  font-weight: 600; 
+  margin-bottom: 0.5rem; 
+  color: #333; 
+}
+
+
+.p-table {
+  width: 100%;
+  border-collapse: collapse; 
+}
+
+
+.p-table img {
+  max-width: 60px;
+  height: auto;
+  border-radius: 4px; 
+}
+
+
+.p-button {
+  transition: background-color 0.2s, transform 0.1s; 
+}
+
+.p-button:hover {
+  transform: translateY(-1px); 
+}
+
+
+@media (max-width: 992px) {
+  :host {
+    padding-left: 0; 
+  }
+
+  .grid {
+    flex-direction: column; 
+  }
+
+  .p-card {
+    width: 100%;
+    margin: 0 auto; 
+  }
+
+  .p-table {
+    font-size: 0.95rem; 
+  }
+}
+
+@media (max-width: 768px) {
+  .p-table {
+    font-size: 0.9rem; 
+  }
+
+  .p-table img {
+    max-width: 50px; 
+  }
+
+  .field {
+    margin-bottom: 1rem; 
+  }
+}
+
+
+:host ::ng-deep .p-card-content {
+  overflow-x: auto; 
+}
+
+
+:host ::ng-deep .p-button {
+  font-size: 1rem; 
+}
+
+:host ::ng-deep a {
+  text-decoration: none; 
+}
+
+:host ::ng-deep a:hover {
+  text-decoration: underline; 
+}

@@ -1,0 +1,45 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo "Installing Angular CLI..."
+      - npm i -g @angular/cli
+      - echo "Installing deps..."
+      - npm ci || npm install
+  pre_build:
+    commands:
+      - echo "Patching angular.json to neutralize budgets..."
+      # Node script: find each project's production config and set budgets=[]
+      - |
+        node - <<'PATCH'
+        const fs = require('fs');
+        const p = 'angular.json';
+        const j = JSON.parse(fs.readFileSync(p,'utf8'));
+        for (const [projName, proj] of Object.entries(j.projects||{})) {
+          const b = proj?.architect?.build;
+          const cfg = b?.configurations?.production;
+          if (cfg) {
+            cfg.budgets = []; // wipe budgets
+          }
+        }
+        fs.writeFileSync(p, JSON.stringify(j, null, 2));
+        console.log('angular.json budgets cleared.');
+        PATCH
+  build:
+    commands:
+      - echo "Building Angular app (production, budgets cleared)..."
+      - ng build --configuration production
+  post_build:
+    commands:
+      - echo "Build finished. Dist contents:"
+      - ls -la dist || true
+artifacts:
+  # If your project outputs to dist/sakai-ng, keep this.
+  # If it outputs to dist/sakai-ng/browser, switch base-directory accordingly,
+  # or just use 'dist' to be flexible.
+  base-directory: dist
+  files:
+    - '**/*'

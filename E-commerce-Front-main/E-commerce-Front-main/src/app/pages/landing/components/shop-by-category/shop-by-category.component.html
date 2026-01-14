@@ -1,0 +1,11 @@
+<div class="shop-by-category-container">
+  <h2 class="title">Shop by Category</h2>
+  <div class="categories">
+    <a *ngFor="let category of categories" [routerLink]="[category.route]" class="category-link">
+      <div class="category-icon">
+        <img [src]="category.icon" [alt]="category.name">
+      </div>
+      <span class="category-name">{{ category.name }}</span>
+    </a>
+  </div>
+</div>

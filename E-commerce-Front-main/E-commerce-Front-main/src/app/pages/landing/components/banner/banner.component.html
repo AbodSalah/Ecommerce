@@ -1,0 +1,21 @@
+<div *ngIf="promotion" class="relative w-full h-[360px] flex mb-8 overflow-hidden">
+  <!-- Left Content Area -->
+  <div class="w-1/2 h-full relative z-10 bg-white flex items-center px-10 clip-left">
+    <div class="space-y-4 max-w-lg">
+      <div class="inline-block bg-red-600 text-white font-bold py-1 px-3 rounded text-sm uppercase">
+        {{ promotion.title }}
+      </div>
+      <h1 class="text-3xl font-bold text-gray-900">{{ promotion.subtitle }}</h1>
+      <p class="text-gray-600 text-base">{{ promotion.description }}</p>
+      <button (click)="navigateToProducts()" class="mt-4 bg-purple-600 text-white px-6 py-2 rounded-full font-bold shadow hover:bg-purple-700 transition">
+        Shop
+      </button>
+    </div>
+  </div>
+
+  <!-- Right Background Image Area -->
+  <div
+    class="w-1/2 h-full bg-cover bg-center z-0"
+    [ngStyle]="{ 'background-image': 'url(' + promotion.imageUrl + ')' }">
+  </div>
+</div>

@@ -1,0 +1,40 @@
+/* .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.hover\:scale-102:hover {
+    transform: scale(1.02);
+} */
+ /* Multi-line text clamp (up to 2 lines) */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2; /* Optional, not supported by all browsers */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /* Hover scale effect */
+  .hover\:scale-102:hover {
+    transform: scale(1.02);
+    transition: transform 0.3s ease;
+  }
+  
+  /* Optional responsive scaling */
+  @media (max-width: 768px) {
+    .hover\:scale-102:hover {
+      transform: scale(1.01); /* Slightly reduced scale on smaller screens */
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .hover\:scale-102:hover {
+      transform: scale(1.005); /* Minimized scale to avoid layout shift on mobile */
+    }
+  }
+  

@@ -1,0 +1,10 @@
+<div class="layout-sidebar">
+  <ul class="layout-menu">
+    <li *ngFor="let item of menuItems" class="layout-menuitem">
+      <a [routerLink]="item.route" routerLinkActive="active" class="layout-menuitem-link">
+        <i class="pi pi-fw" [ngClass]="item.icon"></i>
+        <span class="layout-menuitem-text">{{ item.label }}</span>
+      </a>
+    </li>
+  </ul>
+</div>

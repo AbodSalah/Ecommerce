@@ -1,0 +1,19 @@
+@use '../../../styles' as *;
+
+.layout-sidebar {
+
+  &.collapsed {
+    transform: translateX(-110%);
+  }
+
+  @media (max-width: 991px) {
+
+    &.collapsed {
+      transform: translateX(-110%); 
+    }
+
+    &:not(.collapsed) {
+      transform: translateX(0); 
+    }
+  }
+}

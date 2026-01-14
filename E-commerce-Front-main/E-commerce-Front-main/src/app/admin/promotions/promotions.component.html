@@ -1,0 +1,222 @@
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+    <h1 class="text-xl sm:text-2xl font-bold mb-2 sm:mb-0">Promotions Management</h1>
+    <button pButton type="button" label="New Promotion" icon="pi pi-plus" class="p-button-sm sm:p-button-md" (click)="openNew()"></button>
+  </div>
+
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <p-table [value]="groupedPromotions" 
+           [tableStyle]="{'min-width': '100%'}" 
+           [paginator]="true"
+           [rows]="10"
+           [rowsPerPageOptions]="[5,10,20]"
+           responsiveLayout="scroll" 
+           [scrollable]="true" 
+           scrollHeight="auto">
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="text-sm sm:text-base py-2 px-3">
+          <div class="flex items-center gap-2">
+            Title
+            <input pInputText [(ngModel)]="titleSearch" (ngModelChange)="onTitleSearch()" 
+                   placeholder="Search title..." class="p-2 text-sm w-40" />
+          </div>
+        </th>
+        <th class="text-sm sm:text-base py-2 px-3">Discount</th>
+        <th class="text-sm sm:text-base py-2 px-3">Products</th>
+        <th class="text-sm sm:text-base py-2 px-3">Start Date</th>
+        <th class="text-sm sm:text-base py-2 px-3">End Date</th>
+        <th class="text-sm sm:text-base py-2 px-3">Campaign Status</th>
+        <th class="text-sm sm:text-base py-2 px-3">Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-group>
+      <tr>
+        <td colspan="7" class="font-bold py-2 px-3" [style.backgroundColor]="'var(--primary-color-light)'">{{ group.group }} Promotions</td>
+      </tr>
+      <tr *ngFor="let promotion of group.promotions | filter: titleSearch : 'title'">
+        <td class="text-sm sm:text-base py-2 px-3">{{ promotion.title }}</td>
+        <td class="text-sm sm:text-base py-2 px-3">
+          {{ promotion.discountPercentage > 0 ? (promotion.discountPercentage + '%') : ('$' + promotion.discountAmount) }}
+        </td>
+        <td class="text-sm sm:text-base py-2 px-3">
+          <a href="javascript:void(0)" (click)="showPromotionProducts(promotion.id)" class="text-blue-600 hover:underline">
+            {{ promotion.linkedProducts }}
+          </a>
+        </td>
+        <td class="text-sm sm:text-base py-2 px-3">{{ promotion.startDate | date:'shortDate' }}</td>
+        <td class="text-sm sm:text-base py-2 px-3">{{ promotion.endDate | date:'shortDate' }}</td>
+        <td class="text-sm sm:text-base py-2 px-3">
+          <p-tag [value]="getCampaignStatus(promotion)" [severity]="getStatusSeverity(getCampaignStatus(promotion))"></p-tag>
+        </td>
+        <td class="flex flex-col sm:flex-row gap-2 py-2 px-3">
+          <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-sm" (click)="editPromotion(promotion.id)">Edit</button>
+          <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger p-button-sm" (click)="deletePromotion(promotion.id)">Delete</button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-dialog header="Promotion Products" [(visible)]="showProductsDialog"
+            [modal]="true" [style]="{width: '90vw', 'max-width': '800px'}" [draggable]="false" [resizable]="false">
+    <div class="p-4">
+      <div *ngIf="isLoadingProducts" class="text-center">
+        <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+        <p>Loading products...</p>
+      </div>
+      <p-table *ngIf="!isLoadingProducts" [value]="selectedPromotionProducts" [tableStyle]="{'min-width': '100%'}"
+               responsiveLayout="scroll" [scrollable]="true" scrollHeight="400px">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-sm sm:text-base py-2 px-3">ID</th>
+            <th class="text-sm sm:text-base py-2 px-3">Name</th>
+            <th class="text-sm sm:text-base py-2 px-3">Brand</th>
+            <th class="text-sm sm:text-base py-2 px-3">Categories</th>
+            <th class="text-sm sm:text-base py-2 px-3">Original Price</th>
+            <th class="text-sm sm:text-base py-2 px-3">Current Price</th>
+
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-product>
+          <tr>
+            <td class="text-sm sm:text-base py-2 px-3">{{ product.id }}</td>
+            <td class="text-sm sm:text-base py-2 px-3">{{ product.name }}</td>
+            <td class="text-sm sm:text-base py-2 px-3">{{ product.brand.name }}</td>
+            <td class="text-sm sm:text-base py-2 px-3">{{ getCategoryNames(product.categories) }}</td>
+            <td class="text-sm sm:text-base py-2 px-3">${{ product.originalPrice }}</td>
+            <td class="text-sm sm:text-base py-2 px-3">${{ product.currentPrice }}</td>
+
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center py-4">No products found for this promotion.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <ng-template pTemplate="footer">
+      <button pButton type="button" label="Close" class="p-button-secondary p-button-sm sm:p-button-md"
+              (click)="showProductsDialog = false"></button>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog header="{{ isEditMode ? 'Edit Promotion' : 'Create Promotion' }}" [(visible)]="showDialog"
+            [modal]="true" [style]="{width: '90vw', 'max-width': '600px'}" [draggable]="false" [resizable]="false">
+    <form [formGroup]="promotionForm" (ngSubmit)="savePromotion()" class="p-4">
+      <div class="grid grid-cols-1 gap-4">
+        <div class="field">
+          <label for="title" class="block mb-1 text-sm sm:text-base">Title *</label>
+          <input pInputText id="title" formControlName="title" class="w-full text-sm sm:text-base py-2"
+                 [class.p-invalid]="promotionForm.get('title')?.invalid && promotionForm.get('title')?.touched" />
+          <small *ngIf="promotionForm.get('title')?.invalid && promotionForm.get('title')?.touched"
+                 class="p-error text-xs sm:text-sm">Title is required and must be at least 3 characters</small>
+        </div>
+
+        <div class="field">
+          <label for="subtitle" class="block mb-1 text-sm sm:text-base">Subtitle</label>
+          <input pInputText id="subtitle" formControlName="subtitle" class="w-full text-sm sm:text-base py-2" />
+        </div>
+
+        <div class="field">
+          <label for="description" class="block mb-1 text-sm sm:text-base">Description</label>
+          <input pInputText id="description" formControlName="description" class="w-full text-sm sm:text-base py-2" />
+        </div>
+
+        <div class="field">
+          <label for="ctaLink" class="block mb-1 text-sm sm:text-base">CTA Link</label>
+          <input pInputText id="ctaLink" formControlName="ctaLink" class="w-full text-sm sm:text-base py-2"
+                 [class.p-invalid]="promotionForm.get('ctaLink')?.invalid && promotionForm.get('ctaLink')?.touched" />
+          <small *ngIf="promotionForm.get('ctaLink')?.errors?.['pattern'] && promotionForm.get('ctaLink')?.touched"
+                 class="p-error text-xs sm:text-sm">CTA Link must be a valid URL (e.g., https://example.com)</small>
+        </div>
+
+        <div class="field">
+          <label for="imageUrl" class="block mb-1 text-sm sm:text-base">Image URL</label>
+          <input pInputText id="imageUrl" formControlName="imageUrl" class="w-full text-sm sm:text-base py-2"
+                 [class.p-invalid]="promotionForm.get('imageUrl')?.invalid && promotionForm.get('imageUrl')?.touched" />
+          <small *ngIf="promotionForm.get('imageUrl')?.errors?.['pattern'] && promotionForm.get('imageUrl')?.touched"
+                 class="p-error text-xs sm:text-sm">Image URL must be a valid URL (e.g., https://example.com/image.jpg)</small>
+        </div>
+
+
+
+        <div class="field" *ngIf="promotionForm.get('scope')?.value === PromotionScope.ByBrand">
+          <label for="brandIds" class="block mb-1 text-sm sm:text-base">Brand IDs (comma-separated, e.g., 1, 2, 3) *</label>
+          <input pInputText id="brandIds" formControlName="brandIds" class="w-full text-sm sm:text-base py-2"
+                 [class.p-invalid]="promotionForm.get('brandIds')?.errors?.['required'] && promotionForm.get('brandIds')?.touched" />
+          <small *ngIf="promotionForm.get('brandIds')?.errors?.['required'] && promotionForm.get('brandIds')?.touched"
+                 class="p-error text-xs sm:text-sm">At least one brand ID is required</small>
+        </div>
+
+        <div class="field" *ngIf="promotionForm.get('scope')?.value === PromotionScope.ByCategory">
+          <label for="categoryIds" class="block mb-1 text-sm sm:text-base">Category IDs (comma-separated, e.g., 1, 2, 3) *</label>
+          <input pInputText id="categoryIds" formControlName="categoryIds" class="w-full text-sm sm:text-base py-2"
+                 [class.p-invalid]="promotionForm.get('categoryIds')?.errors?.['required'] && promotionForm.get('categoryIds')?.touched" />
+          <small *ngIf="promotionForm.get('categoryIds')?.errors?.['required'] && promotionForm.get('categoryIds')?.touched"
+                 class="p-error text-xs sm:text-sm">At least one category ID is required</small>
+        </div>
+
+        <div class="field">
+          <label for="discountPercentage" class="block mb-1 text-sm sm:text-base">Discount Percentage</label>
+          <input pInputText id="discountPercentage" formControlName="discountPercentage"
+                 type="number" class="w-full text-sm sm:text-base py-2" min="0" max="99"
+                 [class.p-invalid]="promotionForm.get('discountPercentage')?.invalid && promotionForm.get('discountPercentage')?.touched" />
+          <small *ngIf="promotionForm.get('discountPercentage')?.invalid && promotionForm.get('discountPercentage')?.touched"
+                 class="p-error text-xs sm:text-sm">Discount must be between 0 and 99</small>
+        </div>
+
+        <div class="field">
+          <label for="discountAmount" class="block mb-1 text-sm sm:text-base">Discount Amount</label>
+          <input pInputText id="discountAmount" formControlName="discountAmount"
+                 type="number" class="w-full text-sm sm:text-base py-2" min="0"
+                 [class.p-invalid]="promotionForm.get('discountAmount')?.invalid && promotionForm.get('discountAmount')?.touched" />
+          <small *ngIf="promotionForm.get('discountAmount')?.invalid && promotionForm.get('discountAmount')?.touched"
+                 class="p-error text-xs sm:text-sm">Discount amount must be positive</small>
+        </div>
+
+        <div class="field">
+          <label for="startDate" class="block mb-1 text-sm sm:text-base">Start Date *</label>
+          <p-calendar id="startDate" formControlName="startDate" [showIcon]="true"
+                      dateFormat="mm/dd/yy" class="w-full text-sm sm:text-base" [minDate]="minDate"
+                      [class.p-invalid]="promotionForm.get('startDate')?.invalid && promotionForm.get('startDate')?.touched"></p-calendar>
+          <small *ngIf="promotionForm.get('startDate')?.errors?.['required'] && promotionForm.get('startDate')?.touched"
+                 class="p-error text-xs sm:text-sm">Start date is required</small>
+          <small *ngIf="promotionForm.get('startDate')?.errors?.['pastDate'] && promotionForm.get('startDate')?.touched"
+                 class="p-error text-xs sm:text-sm">Start date cannot be in the past</small>
+        </div>
+
+        <div class="field">
+          <label for="endDate" class="block mb-1 text-sm sm:text-base">End Date *</label>
+          <p-calendar id="endDate" formControlName="endDate" [showIcon]="true"
+                      dateFormat="mm/dd/yy" class="w-full text-sm sm:text-base"
+                      [class.p-invalid]="promotionForm.get('endDate')?.invalid && promotionForm.get('endDate')?.touched"></p-calendar>
+          <small *ngIf="promotionForm.get('endDate')?.errors?.['required'] && promotionForm.get('endDate')?.touched"
+                 class="p-error text-xs sm:text-sm">End date is required</small>
+          <small *ngIf="promotionForm.errors?.['invalidDateRange']" class="p-error text-xs sm:text-sm">
+            End date must be after start date
+          </small>
+        </div>
+
+        <div class="field col-span-1">
+          <small *ngIf="promotionForm.errors?.['invalidDiscount']" class="p-error text-xs sm:text-sm">
+            At least one of discount percentage or discount amount must be set
+          </small>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-4">
+        <button pButton type="button" label="Cancel" class="p-button-secondary p-button-sm sm:p-button-md"
+                (click)="showDialog = false" [disabled]="isSaving"></button>
+        <button pButton type="submit"
+                [label]="isSaving ? 'Saving...' : 'Save'"
+                class="p-button-sm sm:p-button-md"
+                [disabled]="promotionForm.invalid || isSaving"
+                [icon]="isSaving ? 'pi pi-spin pi-spinner' : ''">
+        </button>
+      </div>
+    </form>
+  </p-dialog>
+</div>

@@ -1,0 +1,9 @@
+<div class="layout-wrapper">
+  <app-topbar (toggleSidebarEvent)="sidebar.isCollapsed = !sidebar.isCollapsed"></app-topbar>
+  <app-sidebar #sidebar></app-sidebar>
+
+  <div class="layout-main" [ngClass]="{'expanded': !sidebar.isCollapsed && !sidebar.isOverlay}">
+  <router-outlet></router-outlet>
+</div>
+
+</div>

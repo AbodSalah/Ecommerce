@@ -1,0 +1,205 @@
+<div class="card">
+  <p-toast></p-toast>
+
+  <div class="nav">
+    <h3>
+      <i class="pi pi-list mr-2"></i>
+      Categories
+    </h3>
+    <p-button icon="pi pi-plus" label="Add Category" (onClick)="openNew()" class="p-button-sm"></p-button>
+  </div>
+
+  <div class="body">
+    <p-treeTable
+      [value]="treeTableValue"
+      [columns]="cols"
+      selectionMode="checkbox"
+      [(selectionKeys)]="selectedTreeTableValue"
+      dataKey="key"
+      [scrollable]="true"
+      [tableStyle]="{ 'min-width': '50rem' }"
+    >
+      <ng-template #header let-columns>
+  <tr>
+    <th style="width: 150px; text-align: center;">Image</th>
+    <th style="text-align: center;">Name</th>
+    <th style="text-align: center;">Action</th>
+  </tr>
+</ng-template>
+
+
+      <ng-template #body let-rowNode let-rowData="rowData" let-columns="columns">
+        <ng-container *ngIf="!rowData; else dataRow">
+          <tr>
+            <td class="noData" colspan="3">No data available</td>
+          </tr>
+        </ng-container>
+
+        <ng-template #dataRow>
+          <tr class="group level-{{ rowNode.level }}" [ttRow]="rowNode" [ttSelectableRow]="rowNode">
+
+            <td *ngFor="let col of columns; let i = index">
+
+              <div class="cell-content">
+                <p-treetabletoggler [rowNode]="rowNode" *ngIf="i === 0"></p-treetabletoggler>
+                <p-button
+                  *ngIf="i === 0 && !rowData.parentId"
+                  icon="pi pi-plus"
+                  class="p-button-sm p-button-rounded p-button-text"
+                  (click)="openNewSubCategory(rowData)"
+                  title="Add Sub-category"
+                ></p-button>
+                 <button *ngIf="i === 0 &&rowData.parentId"
+                        pButton
+                        type="button"
+                        label="Product"
+                        icon="pi pi-plus"
+                        class="p-button-rounded p-button-text p-button-success p-button-sm"
+                        (click)="openAddProduct(rowData)">
+                </button>
+                <img
+                  *ngIf="col.field === 'image'"
+                  [src]="'https://e-commerce.ap-south-1.elasticbeanstalk.com' + rowData[col.field]"
+                  class="image"
+                  [style.marginLeft.px]="rowNode.level * 80"
+                />
+                <span *ngIf="col.field === 'name'" class="name-column">{{ rowData[col.field] }}</span>
+                <span *ngIf="col.field !== 'image' && col.field !== 'name'">{{ rowData[col.field] }}</span>
+              </div>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-info p-button-sm" (click)="editProduct(rowData)">Edit</button>
+          <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger p-button-sm" (click)="openConfirmation(rowData)">Delete</button>
+
+                <p-dialog
+                  header="Confirmation"
+                  [(visible)]="displayConfirmation"
+                  [style]="{ width: '350px' }"
+                  [modal]="true"
+                >
+                  <div class="flex items-center justify-center gap-3">
+                    <i class="pi pi-exclamation-triangle" style="font-size: 2rem; color: #f44336;"></i>
+                    <span>Are you sure you want to delete?</span>
+                  </div>
+                  <ng-template #footer>
+                    <p-button label="No" icon="pi pi-times" (click)="closeConfirmation()" text></p-button>
+                    <p-button label="Yes" icon="pi pi-check" (click)="confirmDelete()" severity="danger" outlined></p-button>
+                  </ng-template>
+                </p-dialog>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </ng-template>
+    </p-treeTable>
+
+    <!-- Product Dialog -->
+    <p-dialog [(visible)]="productDialog" [style]="{ width: '450px' }" [modal]="true">
+      <ng-template pTemplate="header">
+        <i [ngClass]="{'pi pi-plus': dialogTitle.includes('Add'), 'pi pi-pencil': dialogTitle.includes('Edit')}" class="mr-2"></i>
+        {{ dialogTitle }}
+      </ng-template>
+
+      <ng-template #content>
+        <div class="dialog flex flex-col gap-4">
+          <img
+            [src]="'https://e-commerce.ap-south-1.elasticbeanstalk.com' + product.image"
+            [alt]="product.image"
+            class="dialog-image"
+            *ngIf="product.image"
+          />
+          <div>
+            <label for="name" class="block font-bold mb-2 label">
+              {{ isSubCategory ? 'Sub Category Name :' : 'Category Name :' }}
+            </label>
+            <input type="text" pInputText id="name" [(ngModel)]="product.name" required autofocus fluid />
+            <small class="text-red-500" *ngIf="submitted && !product.name">Name is required.</small>
+          </div>
+          <div>
+            <span class="label">Upload Photo :</span>
+            <p-fileupload
+              name="file"
+              customUpload="true"
+              (uploadHandler)="uploadImage($event)"
+              accept="image/*"
+              maxFileSize="1000000"
+              mode="advanced"
+            >
+              <ng-template #empty>
+                <div>Drag and drop files here to upload.</div>
+              </ng-template>
+            </p-fileupload>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (click)="productDialog=false"></p-button>
+        <p-button [label]="product.id ? 'Update' : 'Save'" icon="pi pi-check" (click)="saveProduct()"></p-button>
+      </ng-template>
+    </p-dialog>
+    <p-dialog header="Add Product"
+          [(visible)]="productDialogForAdd"
+          [modal]="true"
+          [style]="{ width: '400px' }">
+
+  <form [formGroup]="productForm" (ngSubmit)="saveProductFromCategory()" class="custom-form">
+    <div class="form-group">
+      <label for="name">Product Name</label>
+      <input id="name" type="text" formControlName="name" />
+    </div>
+
+    <div class="form-group">
+      <label for="brandId">Brand ID</label>
+      <input id="brandId" type="number" formControlName="brandId" />
+    </div>
+
+    <div class="form-group">
+      <label for="originalPrice">Original Price</label>
+      <input id="originalPrice" type="number" formControlName="originalPrice" />
+    </div>
+
+    <div class="form-group">
+      <label for="salePercentage">Sale Percentage</label>
+      <input id="salePercentage" type="number" formControlName="salePercentage" />
+    </div>
+
+    <div class="form-group">
+      <label for="createdBy">Created By</label>
+      <input id="createdBy" type="text" formControlName="createdBy" />
+    </div>
+
+    <div class="form-group">
+      <label for="image">Image</label>
+      <img [src]="productForm.get('image')?.value" alt="product image" *ngIf="productForm.get('image')?.value" />
+      <p-fileupload name="file"
+                    customUpload="true"
+                    (uploadHandler)="uploadImage($event)"
+                    accept="image/*"
+                    maxFileSize="1000000"
+                    mode="advanced">
+        <ng-template #empty>
+          <div>Drag and drop files here to upload.</div>
+        </ng-template>
+      </p-fileupload>
+    </div>
+
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" formControlName="status">
+        <option [ngValue]="true">Active</option>
+        <option [ngValue]="false">Inactive</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn save">Save</button>
+      <button type="button" class="btn cancel" (click)="productDialogForAdd=false">Cancel</button>
+    </div>
+  </form>
+</p-dialog>
+
+  </div>
+</div>

@@ -1,0 +1,8 @@
+.layout-main {
+  transition: margin-left 0.3s ease;
+  margin-left: 0;
+
+  &.expanded {
+    margin-left: 250px;
+  }
+}

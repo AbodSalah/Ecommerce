@@ -1,0 +1,85 @@
+<div class="body">
+    <p-toast></p-toast>
+    <div class="flex mt-8">
+        <div class="card flex flex-col gap-2 w-full">
+            <div class="font-semibold text-xl pb-3">General Settings</div>
+            <div class="mb-6 mt-8 flex">
+                <p-image [src]="logoPreview" alt="Image" width="200" />
+                <p-button icon="pi pi-user-edit" class="self-end -ml-8" severity="info" (onClick)="openFile()" text raised rounded></p-button>
+                <input #fileInput type="file" (change)="onFileSelected($event)" accept=".jpg,.jpeg,.png,.svg" hidden />
+            </div>
+
+            <form [formGroup]="settingsGroup" (ngSubmit)="doPut()">
+                <div class="flex flex-col md:flex-row">
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="storeName">Store Name</label>
+                        <input pInputText id="storeName" type="text" class="w-full" formControlName="storeName" />
+                    </div>
+                    <div class="flex flex-wrap gap-2 m-2 w-full"></div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-0">
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="contactEmail">Contact Email</label>
+                        <input pInputText id="contactEmail" type="text" class="w-full" formControlName="contactEmail" />
+                    </div>
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="contactPhone">Contact Phone</label>
+                        <input pInputText id="contactPhone" type="text" pSize="large" class="w-full" formControlName="contactPhone" />
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 m-2">
+                    <label for="slogan">Slogan </label>
+                    <textarea pTextarea id="slogan" rows="4" class="w-full gap" formControlName="slogan"></textarea>
+                </div>
+                <div class="flex flex-col md:flex-row gap-0">
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="metaTitle">Meta Title</label>
+                        <input pInputText id="metaTitle" type="text" class="w-full" formControlName="metaTitle" />
+                    </div>
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="metaDescription">Meta Description</label>
+                        <input pInputText id="metaDescription" type="text" pSize="large" class="w-full" formControlName="metaDescription" />
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-0">
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="currency">Currency</label>
+                        <input pInputText id="currency" type="text" class="w-full" formControlName="currency" />
+                    </div>
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="address">Address</label>
+                        <input pInputText id="address" type="text" pSize="large" class="w-full" formControlName="address" />
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-0">
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="isMaintenanceMode">Maintenance Mode</label>
+                        <p-select id="isMaintenanceMode" [options]="dropdownItems" optionLabel="name" optionValue="value" placeholder="Select One" class="w-full" formControlName="isMaintenanceMode"></p-select>
+                    </div>
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="timezone">Time Zone</label>
+                        <input pInputText id="timezone" type="text" pSize="large" class="w-full" formControlName="timezone" />
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row gap-0">
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="supportEmail">Support Email</label>
+                        <input pInputText id="supportEmail" type="text" class="w-full" formControlName="supportEmail" />
+                    </div>
+                    <div class="flex flex-wrap gap-2 m-2 w-full">
+                        <label for="supportPhone">Support Phone</label>
+                        <input pInputText id="supportPhone" type="text" pSize="large" class="w-full" formControlName="supportPhone" />
+                    </div>
+
+                </div>
+                <div class="flex justify-end m-6">
+                    <button pButton label="Save" size="large" type="submit"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

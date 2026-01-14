@@ -1,0 +1,7 @@
+/* Fade transitions */
+[ng-reflect-class*='opacity-0'] {
+  z-index: 0;
+}
+[ng-reflect-class*='opacity-100'] {
+  z-index: 10;
+}

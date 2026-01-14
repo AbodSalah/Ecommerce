@@ -1,0 +1,32 @@
+<div class="relative w-full overflow-hidden h-[400px]">
+  <div *ngIf="slides.length > 0" class="w-full h-full relative">
+    <div
+      class="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+      *ngFor="let slide of slides; let i = index"
+      [class.opacity-100]="i === currentSlide"
+      [class.opacity-0]="i !== currentSlide"
+    >
+      <img [src]="slide.imageUrl" [alt]="slide.imageAltText" class="w-full h-full object-cover" />
+
+      <!-- Overlay -->
+      <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center">
+        <div class="ml-16 text-white max-w-xl">
+          <p class="bg-red-600 text-white inline-block text-xs px-3 py-1 mb-2 font-semibold rounded">
+            {{ slide.label }}
+          </p>
+          <h2 class="text-4xl font-bold mb-4 leading-tight">
+            {{ slide.titleText }}
+          </h2>
+          <p class="text-sm mb-6">
+            {{ slide.subText }}
+          </p>
+          <a [routerLink]="['/products']">
+            <button class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-6 rounded-full">
+              {{ slide.buttonText }}
+            </button>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

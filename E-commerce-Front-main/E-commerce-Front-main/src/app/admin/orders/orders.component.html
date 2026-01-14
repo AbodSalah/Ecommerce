@@ -1,0 +1,84 @@
+<div class="card orders-card">
+  <!-- Header -->
+  <div class="card-header flex flex-col sm:flex-row justify-between items-center mb-4">
+    <h1 class="text-xl sm:text-2xl font-bold mb-2 sm:mb-0">Orders Management</h1>
+  </div>
+
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <!-- Filters -->
+<div class="p-fluid grid formgrid mb-4 align-items-center gap-2">
+  <div class="field col-12 sm:col-6 md:col-2">
+    <p-calendar [(ngModel)]="filters.FromDate" dateFormat="yy-mm-dd" placeholder="From"></p-calendar>
+  </div>
+  <div class="field col-12 sm:col-6 md:col-2">
+    <p-calendar [(ngModel)]="filters.ToDate" dateFormat="yy-mm-dd" placeholder="To"></p-calendar>
+  </div>
+  <div class="field col-12 sm:col-6 md:col-3">
+    <input pInputText type="text" placeholder="Search by Order ID or Customer Name" [(ngModel)]="filters.CustomerName">
+  </div>
+  <div class="field col-12 sm:col-6 md:col-3">
+    <p-multiSelect [options]="orderStatusOptions" placeholder="Select Status" optionLabel="label" optionValue="value" [(ngModel)]="filters.Status"></p-multiSelect>
+  </div>
+  <div class="field col-12 sm:col-6 md:col-2">
+    <p-dropdown [options]="paymentMethodsDropdown" placeholder="Payment Method" [(ngModel)]="filters.PaymentMethod"></p-dropdown>
+  </div>
+  <div class="field col-12 md:col-12 flex gap-2 flex-wrap mt-2">
+    <button pButton label="Search" icon="pi pi-search" class="p-button-sm p-button-primary" (click)="onSearch()"></button>
+    <button pButton label="Clear" icon="pi pi-times" class="p-button-sm p-button-secondary" (click)="clearFilters()"></button>
+    <button pButton label="Export" icon="pi pi-download" class="p-button-sm p-button-secondary" [loading]="isExporting" (click)="exportOrders()"></button>
+  </div>
+</div>
+
+
+  <!-- Orders Table -->
+  <p-table [value]="orders" [loading]="loading" responsiveLayout="scroll" class="orders-table">
+    <ng-template pTemplate="header">
+      <tr>
+        <th (click)="onSort('OrderID')">Order ID</th>
+        <th (click)="onSort('CustomerName')">Customer Name</th>
+        <th (click)="onSort('OrderDate')">Order Date & Time</th>
+        <th (click)="onSort('TotalAmount')">Total Amount</th>
+        <th>Payment Method</th>
+        <th>Order Status</th>
+        <th> Actions </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-order>
+      <tr>
+        <td>{{ order.orderId }}</td>
+        <td><a [routerLink]="['/user', order.customerId]">{{ order.customerName }}</a></td>
+        <td>{{ order.orderDate | date:'short' }}</td>
+        <td>{{ order.totalAmount | currency }}</td>
+        <td>{{ paymentMethods[order.paymentMethod] || order.paymentMethod || 'N/A' }}</td>
+        <td>{{ orderStatuses[order.status] || order.status || 'N/A' }}</td>
+       <td>
+          <button pButton label="View" icon="pi pi-eye" class="p-button-text" (click)="viewDetails(order)"></button>
+
+         <button *ngIf="canUpdateStatus(order)"
+          pButton label="Update"
+          icon="pi pi-pencil"
+          class="p-button-text"
+          (click)="updateStatus(order)">
+        </button>
+        </td>
+
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="text-center py-3">No orders found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-paginator [rows]="filters.Size" [totalRecords]="totalOrders" (onPageChange)="onPageChange($event)"></p-paginator>
+  <app-status-update-dialog
+    [order]="selectedOrder"
+    [statusOptions]="orderStatusOptions"
+    [(visible)]="showStatusDialog"
+    (statusUpdated)="onStatusUpdated($event)"
+    (canceled)="onStatusDialogCanceled()"
+  ></app-status-update-dialog>
+</div>

@@ -1,0 +1,13 @@
+/* You can add global styles to this file, and also import other style files */
+@use './tailwind.css';
+@use './assets/layout/layout.scss';
+@use 'primeicons/primeicons.css';
+@use './assets/demo/demo.scss';
+@use './assets/layout/variables/_common';
+@use './assets/layout/mixins';
+@use './assets/layout/_menu';
+@use './assets/layout/_topbar';
+@use './assets/layout/_footer';
+@use './assets/layout/_responsive';
+@use './assets/layout/_preloading';
+@use './assets/layout/_typography';

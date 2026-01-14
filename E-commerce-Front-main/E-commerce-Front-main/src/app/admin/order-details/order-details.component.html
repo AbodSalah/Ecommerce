@@ -1,0 +1,129 @@
+<div class="p-4">
+  <p-toast></p-toast>
+
+  <div *ngIf="loading" class="text-center">
+    <p>Loading order details...</p>
+  </div>
+
+  <div *ngIf="!loading && !order" class="text-center">
+    <p>Order not found.</p>
+  </div>
+
+  <div *ngIf="order" class="grid">
+  
+    <div class="col-12 md:col-6">
+      <p-card header="Order Summary" [style]="{ 'margin-bottom': '1rem' }">
+        <div class="p-fluid">
+          <div class="field">
+            <label><strong>Order ID:</strong></label>
+            <span>{{ order.orderId }}</span> 
+          </div>
+
+          <div class="field">
+            <label><strong>Order Date:</strong></label>
+            <span>{{ order.date | date:'medium' }}</span>
+          </div>
+
+          <div class="field">
+            <label><strong>Customer:</strong></label>
+            <a (click)="viewCustomerProfile(order.user.id)" class="cursor-pointer text-blue-500 hover:underline">
+              {{ order.user.firstName }} {{ order.user.lastName }}
+            </a>
+          </div>
+
+          <div class="field">
+            <label><strong>Email:</strong></label>
+            <span>{{ order.user.email }}</span>
+          </div>
+
+          <div class="field">
+            <label><strong>Phone:</strong></label>
+            <span>{{ order.user.phone }}</span>
+          </div>
+
+          <div class="field">
+            <label><strong>Shipping Address:</strong></label>
+            <span>{{ order.shippingAddress || 'N/A' }}</span>
+          </div>
+
+          <div class="field">
+            <label><strong>Payment Method:</strong></label>
+            <span>{{ order.paymentMethod ? paymentStatuses[order.paymentMethod] : 'Unknown' }}</span>
+          </div>
+
+          <div class="field">
+            <label><strong>Shipping Method:</strong></label>
+            <span>{{ order.shippingMethod || 'Unknown' }}</span>
+          </div>
+
+          <div class="field">
+            <label><strong>Order Status:</strong></label>
+            <span>{{ getStatusName(order.status) }}</span>
+          </div>
+
+          <div class="field">
+            <label><strong>Total Amount:</strong></label>
+            <span>{{ order.totalAmount | currency }}</span>
+          </div>
+        </div>
+
+        <ng-template pTemplate="footer">
+          <div class="flex gap-2">
+            <p-button label="Update Status" icon="pi pi-pencil" (click)="updateStatus()"></p-button>
+            <p-button
+              label="Initiate Refund"
+              icon="pi pi-undo"
+              (click)="initiateRefund()"
+              [disabled]="order.paymentStatus === 'Refunded'">
+            </p-button>
+          </div>
+        </ng-template>
+      </p-card>
+    </div>
+
+
+    <div class="col-12 md:col-6">
+      <p-card header="Order Items">
+        <p-table [value]="order.items || []" [responsive]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Image</th>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-item>
+            <tr>
+              <td>
+                <img [src]="item.image || 'assets/placeholder.png'" alt="{{ item.name }}" style="width: 50px; height: auto;" />
+              </td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.price | currency }}</td>
+              <td>{{ item.subtotal | currency }}</td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No items found.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </div>
+
+<app-status-update-dialog
+  [order]="order"
+  [statusOptions]="orderStatusOptions"
+  [(visible)]="showStatusDialog"
+  (statusUpdated)="onStatusUpdated($event)"
+  (canceled)="onStatusDialogCanceled()">
+</app-status-update-dialog>
+
+
+  </div>
+</div>

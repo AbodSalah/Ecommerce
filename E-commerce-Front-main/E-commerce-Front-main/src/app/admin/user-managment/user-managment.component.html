@@ -1,0 +1,192 @@
+<div class="card">
+    <div class="nav">
+        <i class="pi pi-user icon-user"></i>
+        <div class="font-semibold text-xl">All Members</div>
+    </div>
+    <p-table
+        #dt1
+        [value]="customers1"
+        dataKey="id"
+        [totalRecords]="totalRecords"
+        (onLazyLoad)="onPageChange($event)"
+        [loading]="loading"
+        [lazy]="true"
+        [rows]="pageSize"
+        [rowHover]="true"
+        [showGridlines]="true"
+        [paginator]="true"
+        [globalFilterFields]="['name']"
+        responsiveLayout="scroll"
+    >
+        <ng-template #caption>
+            <div class="flex justify-between items-center flex-column sm:flex-row">
+                <p-iconfield iconPosition="left" class="ml-auto">
+                    <p-inputicon>
+                        <i class="pi pi-search"></i>
+                    </p-inputicon>
+                    <input pInputText type="text" (input)="onSearchChange($event)" placeholder="Search keyword" />
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th style="min-width: 2rem">Id</th>
+
+                <th style="min-width: 12rem">
+                    <div class="flex justify-between items-center">Name</div>
+                </th>
+
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">Email</div>
+                </th>
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">Registration Date</div>
+                </th>
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">Order Count</div>
+                </th>
+
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">
+                        Status
+                    </div>
+                </th>
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">Actions</div>
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-customer>
+            <tr>
+                <td>
+                    <div class="flex items-center gap-0">
+                        <span>{{ customer.id }}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <span>{{ customer.nameOrEmail }}</span>
+                    </div>
+                </td>
+
+                <td>
+                    <div class="flex items-center gap-2">
+                        <span class="image-text">{{ customer.email }}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <span class="image-text">{{ customer.joinedAt | date: 'yyyy-MM-dd' }}</span>
+                    </div>
+                </td>
+                <td>
+                    <span>{{ customer.ordersCount }}</span>
+                </td>
+
+                <td>
+                    <div class="flex items-center gap-2">
+                        <p-tag [value]="customer.isActive ? 'Active' : 'Inactive'" [severity]="customer.isActive ? 'success' : 'danger'"> </p-tag>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <div class="action-buttons">
+                        <p-button severity="info" label="View Details" icon="pi pi-user" (onClick)="showDialog(customer)"></p-button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="8">No Users found.</td>
+            </tr>
+        </ng-template>
+        <ng-template #loadingbody>
+            <tr>
+                <td colspan="8">Loading Users data. Please wait.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+<p-dialog
+  header="Details of User"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '700px', gap: '1rem', borderRadius:'16px' }">
+
+  <form [formGroup]="userForm" class="custom-form">
+    <div class="form-group">
+      <label for="id">ID</label>
+      <input id="id" type="text" formControlName="id"  />
+    </div>
+
+    <div class="form-group">
+      <label for="nameOrEmail">Name </label>
+      <input id="nameOrEmail" type="text" formControlName="nameOrEmail"  />
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" type="text" formControlName="email"  />
+    </div>
+
+    <div class="form-group">
+      <label for="joinedAt">Joined At</label>
+      <input id="joinedAt" type="text" formControlName="joinedAt"  />
+    </div>
+
+    <div class="form-group">
+      <label for="isActive">Is Active</label>
+      <input id="isActive" type="text" formControlName="isActive"  />
+    </div>
+
+    <div class="form-group">
+      <label for="phoneNumber">Phone Number</label>
+      <input id="phoneNumber" type="number" formControlName="phoneNumber"  />
+    </div>
+  </form>
+  <h4>User Orders</h4>
+  <p-table
+   [value]="userOrders"
+  dataKey="orderId"
+  [totalRecords]="totalOrders"
+  (onLazyLoad)="onOrdersPageChange($event)"
+  [loading]="loading"
+  [lazy]="true"
+  [rows]="ordersPageSize"
+  [rowHover]="true"
+  [showGridlines]="true"
+  [paginator]="true"
+  [first]="(ordersPage - 1) * ordersPageSize"
+  responsiveLayout="scroll">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Order ID</th>
+        <th>Order Date</th>
+        <th>Items Count</th>
+        <th>Total Amount</th>
+        <th>Status</th>
+        <th>Payment Method</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-order>
+      <tr>
+        <td>{{ order.orderId }}</td>
+        <td>{{ order.orderDate | date:'yyyy-MM-dd' }}</td>
+        <td>{{ order.itemsCount }}</td>
+        <td>{{ order.totalAmount | currency }}</td>
+        <td>{{ order.status }}</td>
+        <td>{{order.paymentMethod}}</td>
+
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+            <tr>
+                <td colspan="8">No Orders found</td>
+            </tr>
+        </ng-template>
+  </p-table>
+</p-dialog>
+
+
+</div>

@@ -1,0 +1,142 @@
+<app-header></app-header>
+
+<div class="all-products-container py-8 px-6 lg:px-20 my-12">
+  <!-- Page Title -->
+  <div class="mb-8">
+    <h1 class="text-surface-900 dark:text-surface-0 font-bold text-3xl lg:text-4xl text-center">All Products</h1>
+  </div>
+
+  <div class="grid grid-cols-12 gap-8">
+    <!-- Side Navigation (Filters) -->
+    <div class="col-span-12 lg:col-span-3 mb-6 lg:mb-0">
+      <div class="bg-surface-0 dark:bg-surface-800 p-4 rounded-lg shadow-sm">
+        <h3 class="text-xl font-semibold mb-4 text-surface-900 dark:text-surface-0">Filters</h3>
+        
+        <!-- Search -->
+        <div class="mb-6">
+          <label for="search" class="block mb-2 text-surface-700 dark:text-surface-300">Search Products</label>
+          <div class="flex">
+
+            <input id="search" type="text" pInputText [(ngModel)]="searchQuery" placeholder="Search..."
+              class="w-full" />
+            <button
+              class="ml-2 bg-purple-600 hover:bg-purple-700 text-white p-2 rounded flex items-center justify-center"
+              (click)="onSearch()">
+              <i class="pi pi-search"></i>
+            </button>
+
+          </div>
+        </div>
+        
+        <!-- Categories -->
+        <div class="mb-6">
+          <h4 class="font-medium mb-3 text-surface-900 dark:text-surface-0">Categories</h4>
+          <div class="flex flex-col gap-2">
+            <div *ngFor="let category of categories" class="flex items-center">
+              <div [class]="selectedCategories.includes(category) ? 
+                  'cursor-pointer p-2 rounded bg-primary text-white w-full' : 
+                  'cursor-pointer p-2 rounded hover:bg-surface-100 dark:hover:bg-surface-700 w-full'"
+                (click)="toggleCategory(category)"
+              >
+                {{ category }}
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Price Range -->
+        <div class="mb-6">
+          <h4 class="font-medium mb-3 text-surface-900 dark:text-surface-0">Price Range</h4>
+          <div class="px-2">
+            <p-slider [(ngModel)]="priceRange" [range]="true" [min]="0" [max]="2000" [step]="10"
+              (onSlideEnd)="onPriceRangeChange()" class="w-full">
+            </p-slider>
+            <div class="flex justify-between mt-2 text-surface-700 dark:text-surface-300">
+              <span>${{ priceRange[0] }}</span>
+              <span>${{ priceRange[1] }}</span>
+            </div>
+          </div>
+        </div>
+        <button
+          class="w-full mt-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded flex items-center justify-center gap-2"
+          (click)="resetFilters()">
+          <i class="pi pi-filter-slash"></i>
+          Reset Filters
+        </button>
+
+      </div>
+    </div>
+    
+    <!-- Product Grid Section -->
+    <div class="col-span-12 lg:col-span-9">
+      <!-- Sort Options -->
+      <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <div class="text-surface-700 dark:text-surface-300">
+          Showing {{ filteredProducts.length }} of {{ products.length }} products
+        </div>
+        <div class="flex items-center gap-2 relative">
+          <div class="sort-dropdown">
+            <button pButton type="button" [label]="'Sort by: ' + selectedSortOption.name" icon="pi pi-chevron-down"
+              iconPos="right" class="p-button-text p-button-plain" (click)="toggleSortMenu()" #sortButton>
+            </button>
+
+            <div *ngIf="showSortMenu" class="sort-menu">
+              <ul>
+                <li *ngFor="let option of sortOptions" [class.active]="selectedSortOption.value === option.value"
+                  (click)="selectSortOption(option)">
+                  {{ option.name }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- No Results Message -->
+      <div *ngIf="filteredProducts.length === 0" class="text-center py-16">
+        <div class="text-xl text-surface-700 dark:text-surface-300">No products match your filters</div>
+        <button pButton label="Clear Filters" class="mt-4" (click)="resetFilters()"></button>
+      </div>
+      
+      <!-- Products Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+        <a *ngFor="let product of filteredProducts" [routerLink]="['/product', product.link]"
+          class="block border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 bg-white relative cursor-pointer hover:-translate-y-1">
+
+          <div *ngIf="product.onSale" class="absolute top-3 right-3 z-10">
+            <p-tag severity="danger" value="SALE"></p-tag>
+          </div>
+
+          <div class="relative h-48 flex items-center justify-center p-4 bg-gray-100">
+            <img [src]="product.image" [alt]="product.name" class="max-h-full max-w-full object-contain">
+
+          </div>
+          
+          <!-- Product Details -->
+          <div class="p-4">
+
+            <h3 class="text-black font-medium text-lg mb-2 line-clamp-2 h-14 overflow-hidden">{{ product.name }}</h3>
+
+            <div class="flex items-center gap-2 mt-2">
+              <span *ngIf="!product.onSale" class="text-black font-semibold text-lg">
+                ₪{{ product.price }}
+
+              </span>
+              
+              <!-- Sale Price Display -->
+              <ng-container *ngIf="product.onSale">
+                <span class="text-gray-400 line-through">₪{{ product.originalPrice }}</span>
+                <span class="text-red-600 font-semibold text-lg">₪{{ product.price }}</span>
+              </ng-container>
+            </div>
+            
+            <div class="flex justify-between items-center mt-4">
+              <span class="text-gray-500 text-sm">{{ product.category }}</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

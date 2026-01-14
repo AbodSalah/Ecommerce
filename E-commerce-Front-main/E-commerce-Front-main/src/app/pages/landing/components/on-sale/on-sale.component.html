@@ -1,0 +1,27 @@
+<section class="on-sale-section bg-surface-50 dark:bg-surface-800">
+  <div class="container">
+    <h2 class="section-title text-surface-900 dark:text-surface-0">On Sale</h2>
+    
+    <div class="products-grid">
+      <div *ngFor="let product of saleProducts" class="product-card bg-surface-0 dark:bg-surface-900 border border-surface-200 dark:border-surface-700">
+        <div class="sale-badge">SALE</div>
+        <div class="product-image bg-surface-100 dark:bg-surface-700 ">
+          <img [src]="product.imageUrl" [alt]="product.name" loading="lazy">
+        </div>
+        <div class="product-info">
+          <h3 class="product-name text-surface-900 dark:text-surface-0">{{ product.name }}</h3>
+          <div class="product-price">
+            <span class="original-price text-surface-400 dark:text-surface-500">${{ product.originalPrice.toFixed(2) }}</span>
+            <span class="sale-price text-primary-600 dark:text-primary-400">${{ product.salePrice.toFixed(2) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="view-all-container">
+      <a [routerLink]="['/products']" [queryParams]="{onSale: true}" class="view-all-button">
+        View All
+      </a>
+    </div>
+  </div>
+</section>

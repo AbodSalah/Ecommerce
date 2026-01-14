@@ -1,0 +1,110 @@
+
+<div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-full overflow-hidden px-4">
+<div class="w-full max-w-md sm:max-w-lg lg:max-w-xl p-1 rounded-[56px]">
+    <div class="w-full max-w-md sm:max-w-lg lg:max-w-xl p-1 rounded-[56px]"
+   style="background: linear-gradient(180deg, #9259D1 10%, rgba(146, 89, 209, 0) 30%)">
+    <div class="bg-surface-0 dark:bg-surface-900 rounded-[53px] py-10 px-6 sm:px-12 md:px-20">
+
+        <div class="text-center mb-8">
+        <h1 class="text-3xl sm:text-4xl font-bold text-surface-900 dark:text-surface-0 mb-4">Sign Up</h1>
+        </div>
+
+        <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+        <div class="flex flex-col gap-6 mb-8">
+            <div class="flex flex-col gap-2">
+            <label for="firstName" class="text-surface-900 dark:text-surface-0 font-medium text-base sm:text-lg">First name</label>
+            <input
+                pInputText id="firstName" type="text" formControlName="firstName"
+                [ngClass]="{'ng-invalid ng-dirty': isFieldInvalid('firstName')}"
+                class="w-full p-3 text-base sm:text-lg rounded-lg border-2 border-gray-300 dark:border-gray-600"
+                placeholder="Enter your First Name"
+            />
+              <small *ngIf="isFieldInvalid('firstName')" class="p-error">First name is required</small>
+            </div>
+
+            <div class="flex flex-col gap-2">
+            <label for="lastName" class="text-surface-900 dark:text-surface-0 font-medium text-base sm:text-lg">Last name</label>
+            <input
+                pInputText id="lastName" type="text" formControlName="lastName"
+                [ngClass]="{'ng-invalid ng-dirty': isFieldInvalid('lastName')}"
+                class="w-full p-3 text-base sm:text-lg rounded-lg border-2 border-gray-300 dark:border-gray-600"
+                placeholder="Enter your Last Name"
+            />
+              <small *ngIf="isFieldInvalid('lastName')" class="p-error">Last name is required</small>
+            </div>
+
+            <div class="flex flex-col gap-2">
+            <label for="email" class="text-surface-900 dark:text-surface-0 font-medium text-base sm:text-lg">Email</label>
+            <input
+                pInputText id="email" type="email" formControlName="email"
+                [ngClass]="{'ng-invalid ng-dirty': isFieldInvalid('email')}"
+                class="w-full p-3 text-base sm:text-lg rounded-lg border-2 border-gray-300 dark:border-gray-600"
+                placeholder="Enter your Email"
+            />
+              <small *ngIf="isFieldInvalid('email') && signupForm.get('email')?.hasError('required')" class="p-error">Email is required</small>
+              <small *ngIf="isFieldInvalid('email') && signupForm.get('email')?.hasError('email')" class="p-error">Please enter a valid email address</small>
+            </div>
+
+            <div class="flex flex-col gap-2 relative">
+              <label for="password" class="text-surface-900 dark:text-surface-0 font-medium text-base sm:text-lg">Password</label>
+              <div class="relative">
+                <input
+                  pInputText id="password" formControlName="password"
+                  [type]="showPassword ? 'text' : 'password'"
+                  [ngClass]="{'ng-invalid ng-dirty': isFieldInvalid('password')}"
+                  class="w-full p-3 text-base sm:text-lg pr-12 rounded-lg border-2 border-gray-300 dark:border-gray-600"
+                  placeholder="Enter your Password"
+                />
+                <button
+                  type="button"
+                  class="absolute top-1/2 right-3 transform -translate-y-1/2"
+                  (click)="togglePassword()"
+                >
+                  <i class="pi" [ngClass]="showPassword ? 'pi-eye' : 'pi-eye-slash'"></i>
+                </button>
+              </div>
+              <small *ngIf="isFieldInvalid('password') && signupForm.get('password')?.hasError('required')" class="p-error">Password is required</small>
+              <small *ngIf="isFieldInvalid('password') && signupForm.get('password')?.hasError('minlength')" class="p-error">Password must be at least 8 characters</small>
+              <small *ngIf="isFieldInvalid('password') && signupForm.get('password')?.hasError('pattern')" class="p-error">Password must contain at least one uppercase letter, one lowercase letter, and one number</small>
+            </div>
+          </div>
+
+          <button
+            pButton type="submit" label="Sign up"
+            class="w-full bg-black text-white border-none mb-6 py-3 text-base sm:text-lg rounded-lg"
+          ></button>
+
+          <div class="text-center mb-6">
+            <span class="text-surface-700 dark:text-surface-300 text-sm sm:text-base">Already a member? </span>
+            <a routerLink="/auth/login" class="text-primary font-medium no-underline text-sm sm:text-base">Log In</a>
+          </div>
+
+          <p-divider align="center">
+            <span class="text-surface-700 dark:text-surface-300">Or Sign Up with</span>
+          </p-divider>
+
+          <div class="flex justify-center gap-6 mt-6">
+            <button pButton type="button" class="p-button-rounded p-button-text" (click)="signUpWithGoogle()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24">
+                <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z" fill="currentColor"/>
+              </svg>
+            </button>
+            <button pButton type="button" class="p-button-rounded p-button-text" (click)="signUpWithFacebook()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24">
+                <path d="M13.397,20.997v-8.196h2.765l0.411-3.209h-3.176V7.548c0-0.926,0.258-1.56,1.587-1.56h1.684V3.127C15.849,3.039,15.025,2.997,14.201,3c-2.444,0-4.122,1.492-4.122,4.231v2.355H7.332v3.209h2.753v8.202H13.397z" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+
+        <div class="flex justify-center mt-1">
+  <a routerLink="/" class="text-primary font-medium text-lg sm:text-xl px-4 py-2 rounded-md hover:underline transition-all flex items-center gap-2">
+    <i class="pi pi-home relative mb-1" style="font-size: 1.5rem;"></i>Home
+  </a>
+</div>
+        </form>
+
+        <p-toast></p-toast>
+      </div>
+    </div>
+  </div>
+</div>

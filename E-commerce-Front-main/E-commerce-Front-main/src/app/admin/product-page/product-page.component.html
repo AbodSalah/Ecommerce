@@ -1,0 +1,187 @@
+<div class="card">
+        <p-toast></p-toast>
+    <div class="nav">
+        <div class="font-semibold text-xl mb-4">All Products</div>
+    </div>
+    <p-table
+        #dt1
+        [value]="customers1"
+        dataKey="id"
+        [totalRecords]="totalRecords"
+        (onLazyLoad)="onPageChange($event)"
+        [loading]="loading"
+        [lazy]="true"
+        [rows]="pageSize"
+        [rowHover]="true"
+        [showGridlines]="true"
+        [paginator]="true"
+        [globalFilterFields]="['name']"
+        responsiveLayout="scroll"
+    >
+        <ng-template #caption>
+            <div class="flex justify-between items-center flex-column sm:flex-row">
+                <p-iconfield iconPosition="left" class="ml-auto">
+                    <p-inputicon>
+                        <i class="pi pi-search"></i>
+                    </p-inputicon>
+                    <input pInputText type="text" (input)="onSearchChange($event)" placeholder="Search keyword" />
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th style="min-width: 0.2rem; width: 0.2rem"></th>
+
+                <th style="min-width: 12rem">
+                    <div class="flex justify-between items-center">Name</div>
+                </th>
+
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">
+                        Original price
+                        <!-- <input pInputText type="number" [(ngModel)]="priceFilter" placeholder="Search by price" (input)="onPriceFilterChange()" /> -->
+                    </div>
+                </th>
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">
+                        SalePercentage
+                        <!-- <input pInputText type="number" [(ngModel)]="saleFilter" placeholder="Search by percentage" (input)="onSaleFilterChange()" /> -->
+                    </div>
+                </th>
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">
+                        Category
+                        <p-columnFilter type="text" field="categories[0].name" display="menu" placeholder="Search by category"></p-columnFilter>
+                    </div>
+                </th>
+
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">
+                        Status
+                        <p-dropdown [options]="statusOptions" [(ngModel)]="selectedStatus" placeholder="All" (onChange)="onStatusChange($event)"> </p-dropdown>
+                    </div>
+                </th>
+                <th style="min-width: 8rem">
+                    <div class="flex justify-between items-center">Actions</div>
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-customer>
+            <tr>
+                <td>
+                    <div class="flex items-center gap-0">
+                        <p-checkbox id="checkOption1" type="checkbox" value="Chicago" [(ngModel)]="customer.isOutOfStock" binary="true" (onChange)="stockStatus(customer)" />
+                    </div>
+                </td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <span>{{ customer.name }}</span>
+                    </div>
+                </td>
+
+                <td>
+                    <div class="flex items-center gap-2">
+                        <span class="image-text">{{ customer.originalPrice | currency: 'USD' : 'symbol' }}</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <span class="image-text">{{ customer.salePercentage | currency: 'USD' : 'symbol' }}</span>
+                    </div>
+                </td>
+                <td>
+                    {{ customer.categories?.[0]?.name || 'No Category' }}
+                </td>
+
+                <td>
+                    <div class="flex items-center gap-2">
+                        <p-tag [value]="customer.statusText "   [severity]="customer.status ? 'success' : 'danger'"> </p-tag>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <div class="action-buttons">
+                        <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-info p-button-sm" (click)="editProductDetails(customer)">Edit</button>
+                        <button pButton type="button" icon="pi pi-trash"  class="p-button-rounded p-button-text p-button-danger p-button-sm" (click)="openConfirmation(customer.id)">Delete</button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="8">No customers found.</td>
+            </tr>
+        </ng-template>
+        <ng-template #loadingbody>
+            <tr>
+                <td colspan="8">Loading customers data. Please wait.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+    <p-dialog header="Add Product" [(visible)]="visible" [modal]="true" [style]="{ width: '400px', gap: '1rem' }">
+        <form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="custom-form">
+            <div class="form-group">
+                <label for="name">Product Name</label>
+                <input id="name" type="text" formControlName="name" />
+            </div>
+
+            <div class="form-group">
+                <label for="brandId">Brand ID</label>
+                <input id="brandId" type="number" formControlName="brandId" />
+            </div>
+
+            <div class="form-group">
+                <label for="originalPrice">Original Price</label>
+                <input id="originalPrice" type="number" formControlName="originalPrice" />
+            </div>
+
+            <div class="form-group">
+                <label for="salePercentage">Sale Percentage</label>
+                <input id="salePercentage" type="number" formControlName="salePercentage" />
+            </div>
+
+            <div class="form-group">
+                <label for="categoryId">Category ID</label>
+                <input id="categoryId" type="number" formControlName="categoryId" />
+            </div>
+
+            <div class="form-group">
+                <label for="createdBy">Created By</label>
+                <input id="createdBy" type="text" formControlName="createdBy" />
+            </div>
+
+            <div class="form-group">
+                <label for="image">Image</label>
+                <img [src]="productForm.get('image')?.value" alt="product image" *ngIf="productForm.get('image')?.value" />
+                <p-fileupload name="file" customUpload="true" (uploadHandler)="uploadImage($event)" accept="image/*" maxFileSize="1000000" mode="advanced">
+                    <ng-template #empty>
+                        <div>Drag and drop files here to upload.</div>
+                    </ng-template>
+                </p-fileupload>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" formControlName="status">
+                    <option [ngValue]="true">Active</option>
+                    <option [ngValue]="false">InActive</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn save">Save</button>
+                <button type="button" class="btn cancel" (click)="visible = false">Cancel</button>
+            </div>
+        </form>
+    </p-dialog>
+    <p-dialog header="Confirmation" [(visible)]="displayConfirmation" [modal]="true" [style]="{ width: '350px' }">
+        <div class="flex items-center justify-center">
+            <i class="pi pi-exclamation-triangle mr-4" style="font-size: 2rem"></i>
+            <span>Are you sure you want to delete?</span>
+        </div>
+        <ng-template #footer>
+            <p-button label="No" icon="pi pi-times" (click)="closeConfirmation()" text severity="secondary"></p-button>
+            <p-button label="Yes" icon="pi pi-check" (click)="doDelete()" severity="danger" outlined autofocus></p-button>
+        </ng-template>
+    </p-dialog>
+</div>
